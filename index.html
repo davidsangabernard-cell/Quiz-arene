@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quiz Arène</title>
+<style>
+:root{--bg:#0b1220;--sf:#141d30;--sf2:#1d2942;--tx:#eef2fb;--mu:#8b97b5;--a:#ffb300;--ok:#2ecc71;--ko:#ff5a5f;--bd:#26344f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:70px}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+header{background:var(--sf);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd)}
+.pts{background:var(--a);color:#1a1200;font-weight:800;padding:6px 12px;border-radius:99px}
+.scr{display:none;padding:14px;max-width:560px;margin:auto}.scr.on{display:block}
+h2{margin:6px 0 12px}
+.stats{display:flex;gap:8px;margin-bottom:14px}
+.st{flex:1;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}
+.st b{display:block;font-size:20px;color:var(--a)}.st span{font-size:11px;color:var(--mu)}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:16px 10px;text-align:center}
+.cat i{display:block;font-style:normal;font-size:34px}.cat small{color:var(--mu);font-size:12px}
+.sm{color:var(--mu);font-size:13px}
+.track{height:8px;background:var(--sf2);border-radius:9px;overflow:hidden;margin:10px 0}
+#bar{height:100%;width:100%;background:var(--a)}
+#qt{font-size:20px;font-weight:700;margin:14px 0}
+.ans{display:block;width:100%;text-align:left;background:var(--sf);border:2px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:10px;font-size:16px}
+.ans.ok{border-color:var(--ok);background:#12351f}.ans.ko{border-color:var(--ko);background:#3a1518}
+.btn{width:100%;background:var(--a);color:#1a1200;font-weight:800;padding:13px;border-radius:12px;margin-top:8px}
+.btn.g{background:var(--sf2);color:var(--tx)}
+.big{font-size:54px;text-align:center;margin:10px 0}
+#banner{position:fixed;left:0;right:0;bottom:0;height:56px;background:var(--sf2);border-top:1px solid var(--bd);display:grid;place-items:center;color:var(--mu);font-size:12px}
+#adov{position:fixed;inset:0;background:#000d;z-index:50;display:none;place-items:center;text-align:center;padding:20px}
+#adov.on{display:grid}
+.adbox{background:var(--sf);border:1px dashed var(--a);border-radius:16px;padding:28px 20px;max-width:320px}
+#adn{font-size:46px;font-weight:800;color:var(--a)}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:99px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;z-index:60}
+#toast.on{opacity:1}
+#me{background:var(--sf2);border-radius:99px;padding:7px 11px;font-weight:700;font-size:14px;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#prof{position:fixed;inset:0;background:#000b;z-index:50;display:none;align-items:flex-end}
+#prof.on{display:flex}
+.pbox{background:var(--sf);border-radius:20px 20px 0 0;padding:16px;width:100%;max-width:560px;margin:auto}
+.pbox input{width:100%;padding:12px;border-radius:11px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);margin:6px 0;font:inherit}
+.av{font-size:26px;background:var(--sf2);border-radius:50%;width:46px;height:46px;margin:3px}
+.av.on{outline:3px solid var(--a)}
+</style>
+</head>
+<body>
+<header><b style="font-size:18px">🧩 Quiz Arène</b><button id="me" data-act="prof">👤 Mon profil</button><span class="pts" id="tp"></span></header>
+
+<section class="scr on" id="home">
+  <div class="stats"><div class="st"><b id="sr"></b><span>Série (jours)</span></div><div class="st"><b id="sn"></b><span>Parties</span></div><div class="st"><b id="sa"></b><span>Pubs vues (test)</span></div></div>
+  <h2 id="hi">Choisis un thème</h2><div class="cats" id="cats"></div>
+</section>
+
+<section class="scr" id="play">
+  <div class="sm" id="prog"></div><div class="track"><div id="bar"></div></div>
+  <div id="qt"></div><div id="ans"></div>
+  <button class="btn g" id="hint" data-act="hint">🎬 Regarder une pub : retirer 2 mauvaises réponses</button>
+</section>
+
+<section class="scr" id="res">
+  <div class="big" id="rem"></div><h2 id="rt" style="text-align:center"></h2>
+  <p class="sm" id="rd" style="text-align:center"></p>
+  <button class="btn" id="again">Rejouer ce thème</button>
+  <button class="btn g" data-act="home">Accueil</button>
+</section>
+
+<div id="banner">Espace publicitaire · bannière (simulation)</div>
+<div id="prof"><div class="pbox" id="pbox"></div></div>
+<div id="adov"><div class="adbox"><div class="sm">PUBLICITÉ (SIMULATION)</div><p id="adl"></p><div id="adn"></div></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1200)}
+
+/* Format : [question, bonne réponse, mauvaise 1, mauvaise 2, mauvaise 3] */
+const Q={
+ cult:{n:"Culture générale",i:"🧠",q:[
+  ["Quelle est la capitale de la RDC ?","Kinshasa","Lubumbashi","Goma","Kisangani"],
+  ["Combien de jours a une année bissextile ?","366","365","364","367"],
+  ["Quel est le plus grand océan du monde ?","Pacifique","Atlantique","Indien","Arctique"],
+  ["Qui a peint la Joconde ?","Léonard de Vinci","Michel-Ange","Raphaël","Picasso"],
+  ["Quelle langue a le plus de locuteurs natifs ?","Mandarin","Anglais","Espagnol","Français"],
+  ["Combien de côtés a un hexagone ?","6","5","7","8"],
+  ["Quel est le plus grand pays du monde par sa superficie ?","Russie","Canada","Chine","États-Unis"],
+  ["Quel animal est surnommé le roi de la savane ?","Le lion","L'éléphant","Le guépard","La girafe"],
+  ["Quelle est la monnaie du Japon ?","Le yen","Le won","Le yuan","Le dollar"],
+  ["Quel est le plus petit nombre premier ?","2","1","3","0"],
+  ["Quelle couleur obtient-on en mélangeant bleu et jaune ?","Vert","Orange","Violet","Marron"],
+  ["Quel instrument de musique a 88 touches ?","Le piano","La guitare","Le violon","La flûte"]]},
+ sport:{n:"Sport",i:"⚽",q:[
+  ["Combien de joueurs par équipe sur le terrain au football ?","11","9","10","12"],
+  ["Qui a gagné la Coupe du monde de football 2022 ?","Argentine","France","Brésil","Croatie"],
+  ["Quel sport pratique Roger Federer ?","Tennis","Golf","Basketball","Natation"],
+  ["Quelle est la durée d'un match de football (hors prolongations) ?","90 minutes","80 minutes","100 minutes","120 minutes"],
+  ["Quel pays a accueilli les Jeux olympiques de 2024 ?","France","Japon","Brésil","États-Unis"],
+  ["Quelle est la distance d'un marathon ?","42,195 km","40 km","45 km","50 km"],
+  ["Combien de joueurs par équipe sur le terrain au basketball ?","5","6","7","11"],
+  ["Quel sport utilise un volant et un filet ?","Le badminton","Le tennis","Le squash","Le ping-pong"],
+  ["Quel pays a gagné le plus de Coupes du monde de football ?","Brésil","Allemagne","Italie","Argentine"],
+  ["Combien de sets faut-il gagner en Grand Chelem masculin au tennis ?","3","2","4","5"],
+  ["Quelle médaille récompense la première place aux Jeux olympiques ?","L'or","L'argent","Le bronze","Le platine"],
+  ["Quel sport se joue sur la glace avec un palet ?","Le hockey sur glace","Le hockey sur gazon","Le patinage artistique","Le curling"]]},
+ afr:{n:"Afrique",i:"🌍",q:[
+  ["Quel est le plus long fleuve d'Afrique ?","Le Nil","Le Congo","Le Niger","Le Zambèze"],
+  ["Quelle est la capitale du Sénégal ?","Dakar","Abidjan","Bamako","Accra"],
+  ["Quel est le plus grand pays d'Afrique par sa superficie ?","Algérie","RDC","Soudan","Libye"],
+  ["Quel est le plus haut sommet d'Afrique ?","Kilimandjaro","Mont Kenya","Mont Cameroun","Atlas"],
+  ["Quelle est la capitale du Kenya ?","Nairobi","Mombasa","Kisumu","Dodoma"],
+  ["Quel grand désert se trouve dans le nord de l'Afrique ?","Sahara","Kalahari","Namib","Gobi"],
+  ["Quel est le pays le plus peuplé d'Afrique ?","Nigeria","Éthiopie","Égypte","RDC"],
+  ["Quelle est la capitale de l'Égypte ?","Le Caire","Alexandrie","Louxor","Gizeh"],
+  ["Quelles chutes célèbres sont entre la Zambie et le Zimbabwe ?","Chutes Victoria","Chutes du Niagara","Chutes d'Iguazú","Chutes Angel"],
+  ["Quelle est la capitale du Ghana ?","Accra","Kumasi","Lomé","Cotonou"],
+  ["Quel est le plus grand lac d'Afrique ?","Lac Victoria","Lac Tanganyika","Lac Malawi","Lac Tchad"],
+  ["Quelle est la capitale de l'Éthiopie ?","Addis-Abeba","Asmara","Djibouti","Nairobi"]]},
+ sci:{n:"Sciences",i:"🔬",q:[
+  ["Quelle planète est la plus proche du Soleil ?","Mercure","Vénus","Mars","Terre"],
+  ["Quelle est la formule chimique de l'eau ?","H2O","CO2","O2","NaCl"],
+  ["Combien d'os a un adulte ?","206","180","212","250"],
+  ["Quel gaz les plantes absorbent-elles pour la photosynthèse ?","Dioxyde de carbone","Oxygène","Azote","Hélium"],
+  ["Quel est le plus grand organe du corps humain ?","La peau","Le foie","Le cœur","Le poumon"],
+  ["Combien de planètes compte le système solaire ?","8","7","9","10"],
+  ["Quel est le symbole chimique de l'or ?","Au","Ag","Or","Fe"],
+  ["Quelle planète est surnommée la planète rouge ?","Mars","Jupiter","Vénus","Saturne"],
+  ["Quelle force nous maintient au sol ?","La gravité","Le magnétisme","La friction","L'inertie"],
+  ["Quel organe pompe le sang dans le corps ?","Le cœur","Le foie","Les reins","Le cerveau"],
+  ["À quelle température l'eau bout-elle au niveau de la mer ?","100 °C","90 °C","80 °C","120 °C"],
+  ["Quel est le gaz le plus abondant dans l'air ?","L'azote","L'oxygène","Le dioxyde de carbone","L'hydrogène"]]},
+ code:{n:"Programmation",i:"💻",q:[
+  ["Que signifie HTML ?","HyperText Markup Language","HighText Machine Language","HyperTool Multi Language","Home Text Markup Level"],
+  ["Quel langage sert à mettre en forme une page web ?","CSS","HTML","SQL","PHP"],
+  ["Quelle fonction affiche une fenêtre de message en JavaScript ?","alert()","say()","echo()","speak()"],
+  ["Quelle balise HTML crée un lien ?","<a>","<link>","<href>","<p>"],
+  ["Quel symbole commence un commentaire d'une ligne en JavaScript ?","//","#","**","%%"],
+  ["À quoi sert localStorage ?","Garder des données dans le navigateur","Envoyer des e-mails","Dessiner des images","Éteindre le téléphone"],
+  ["Que signifie CSS ?","Cascading Style Sheets","Computer Style System","Creative Sheet Style","Coded Style Syntax"],
+  ["Quel mot-clé déclare une variable modifiable en JavaScript ?","let","const","final","fixed"],
+  ["Que vaut 2 + 3 en JavaScript ?","5","23","6","1"],
+  ["Quelle balise HTML affiche une image ?","<img>","<pic>","<photo>","<picture-src>"],
+  ["À quoi sert une boucle for ?","Répéter des instructions","Effacer un fichier","Fermer la page","Créer une image"],
+  ["Que signifie « bug » en programmation ?","Une erreur dans le code","Un nouveau langage","Une touche du clavier","Un type de téléphone"]]}
+};
+const RN=8; /* questions par partie, tirées au hasard dans les 12 du thème */
+
+/* ---------- Données ---------- */
+let S={pts:0,streak:0,day:"",best:{},ads:0,rounds:0,name:"",avatar:"👤",contact:"",last:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("quiz-arene")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("quiz-arene",JSON.stringify(S))}catch(e){}};
+(function daily(){
+  const d=new Date(),f=x=>x.toISOString().slice(0,10),today=f(d),y=f(new Date(d-864e5));
+  if(S.day!==today){S.streak=S.day===y?S.streak+1:1;S.day=today;save()}
+})();
+
+/* ---------- Publicités (SIMULATION) ----------
+   Pour de vraies pubs : remplace #banner et la fonction ad() par le code
+   fourni par ta régie (Google AdSense pour un site web). */
+let tm;
+function ad(sec,label,cb){
+  clearInterval(tm);$("adov").classList.add("on");$("adl").textContent=label;let n=sec;$("adn").textContent=n;
+  const iv=setInterval(()=>{n--;$("adn").textContent=n;if(n<=0){clearInterval(iv);$("adov").classList.remove("on");S.ads++;save();cb()}},1000);
+}
+
+/* ---------- Écrans ---------- */
+function show(id){document.querySelectorAll(".scr").forEach(e=>e.classList.toggle("on",e.id===id))}
+function home(){
+  clearInterval(tm);
+  meBtn();$("hi").textContent=S.name?"Salut "+S.name+", choisis un thème":"Choisis un thème";$("tp").textContent=S.pts+" pts";$("sr").textContent=S.streak;$("sn").textContent=S.rounds;$("sa").textContent=S.ads;
+  $("cats").innerHTML=Object.entries(Q).map(([k,c])=>`<button class="cat" data-c="${k}"><i>${c.i}</i><b>${c.n}</b><br><small>Meilleur : ${S.best[k]||0}/${RN}</small></button>`).join("");
+  show("home");
+}
+let G=null;
+function start(c){
+  const bank=Q[c].q,last=S.last[c]||[],idx=shuf(bank.map((_,i)=>i));
+  idx.sort((a,b)=>last.includes(a)-last.includes(b)); /* les questions pas encore vues passent en premier */
+  const pick=idx.slice(0,RN);S.last[c]=pick;save();
+  const qs=pick.map(i=>{const[q,a,...w]=bank[i];return{q,o:shuf([a,...w].map((t,k)=>({t,ok:k===0})))}});
+  G={c,qs:shuf(qs),i:0,sc:0,pts:0,lock:false,left:15000};show("play");ask();
+}
+function ask(){
+  const x=G.qs[G.i];G.lock=false;G.left=15000;
+  $("prog").textContent="Question "+(G.i+1)+"/"+G.qs.length+" · Bonnes réponses : "+G.sc;
+  $("qt").textContent=x.q;
+  $("ans").innerHTML=x.o.map((o,k)=>`<button class="ans" data-a="${k}">${esc(o.t)}</button>`).join("");
+  $("hint").disabled=false;runT();
+}
+function runT(){
+  clearInterval(tm);
+  tm=setInterval(()=>{G.left-=100;$("bar").style.width=G.left/150+"%";if(G.left<=0){clearInterval(tm);answer(-1)}},100);
+}
+function answer(k){
+  if(G.lock)return;G.lock=true;clearInterval(tm);
+  const x=G.qs[G.i];
+  document.querySelectorAll(".ans").forEach((b,i)=>{if(x.o[i].ok)b.classList.add("ok");else if(i===k)b.classList.add("ko")});
+  if(k>=0&&x.o[k].ok){G.sc++;const p=10+Math.ceil(G.left/1000);G.pts+=p;toast("+"+p+" pts")}
+  setTimeout(()=>{G.i++;G.i>=G.qs.length?finish():ask()},1100);
+}
+function hint(){
+  if(G.lock)return;$("hint").disabled=true;
+  ad(5,"Pub de 5 secondes pour débloquer l'indice",()=>{
+    const x=G.qs[G.i],bs=[...document.querySelectorAll(".ans")];
+    shuf(bs.filter((b,i)=>!x.o[i].ok)).slice(0,2).forEach(b=>{b.style.visibility="hidden"});
+    if(!G.lock)runT();
+  });
+}
+function finish(){
+  S.pts+=G.pts;S.rounds++;S.best[G.c]=Math.max(S.best[G.c]||0,G.sc);save();
+  const show_=()=>{
+    const n=G.qs.length,r=G.sc/n;
+    $("rem").textContent=r===1?"🏆":r>=.5?"👏":"💪";
+    $("rt").textContent=G.sc+" / "+n;
+    $("rd").textContent="+"+G.pts+" points · total "+S.pts;
+    $("again").dataset.c=G.c;$("tp").textContent=S.pts+" pts";show("res");
+  };
+  S.rounds%3===0?ad(3,"Pause publicitaire",show_):show_();
+}
+
+/* ---------- Profil ---------- */
+const AV=["😀","😎","🦁","🐯","🦅","⚽","👑","🚀"];let pav="👤";
+function meBtn(){$("me").textContent=(S.avatar||"👤")+" "+(S.name||"Mon profil")}
+function profOpen(){
+  pav=S.avatar||"👤";
+  $("pbox").innerHTML=`<h2 style="margin-top:0">Mon identité</h2>
+  <div>${AV.map(a=>`<button class="av ${a===pav?"on":""}" data-av="${a}">${a}</button>`).join("")}</div>
+  <input id="pn" maxlength="20" placeholder="Ton pseudo" value="${esc(S.name||"")}">
+  <input id="pc" maxlength="60" placeholder="Téléphone ou e-mail (facultatif)" value="${esc(S.contact||"")}">
+  <p class="sm">Ces informations restent sur ton téléphone. Ne mets jamais de mot de passe ni de code secret.</p>
+  <button class="btn" data-act="psave">Enregistrer</button><button class="btn g" data-act="pclose">Plus tard</button>`;
+  $("prof").classList.add("on");
+}
+function profSave(){
+  const n=$("pn").value.trim(),c=$("pc").value.trim();
+  if(n.length<2)return toast("Entre un pseudo (2 lettres minimum).");
+  if(c&&!/^\+?[\d\s-]{9,15}$/.test(c)&&!/^\S+@\S+\.\S+$/.test(c))return toast("Contact invalide.");
+  S.name=n;S.avatar=pav;S.contact=c;save();meBtn();
+  $("hi").textContent="Salut "+n+", choisis un thème";$("prof").classList.remove("on");toast("Profil enregistré");
+}
+
+/* ---------- Événements ---------- */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-c],[data-a],[data-act],[data-av]");if(!t)return;const d=t.dataset;
+  if(d.c)start(d.c);
+  else if(d.a!==undefined)answer(+d.a);
+  else if(d.act==="hint")hint();
+  else if(d.act==="home")home();
+  else if(d.av){pav=d.av;document.querySelectorAll(".av").forEach(b=>b.classList.toggle("on",b.dataset.av===pav))}
+  else if(d.act==="prof")profOpen();
+  else if(d.act==="psave")profSave();
+  else if(d.act==="pclose")$("prof").classList.remove("on");
+});
+home();if(!S.name)setTimeout(profOpen,500);
+</script>
+</body>
+</html>
